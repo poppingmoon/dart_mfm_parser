@@ -555,16 +555,7 @@ class Language({bool trace = false}) {
         ], select: 2).map((result) => MfmPlain(text: result as String));
       },
       "fn": () {
-        final fnName = Parser(
-          handler: (input, index, state) {
-            final result = regexp(RegExp("[a-zA-Z0-9_]+"))
-                .handler(input, index, state);
-            if (result is! Success<String>) {
-              return result;
-            }
-            return success(result.index, result.value);
-          },
-        );
+        final fnName = regexp(RegExp("[a-zA-Z0-9_]+"));
 
         final arg =
             seq([
