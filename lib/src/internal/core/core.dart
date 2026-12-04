@@ -302,6 +302,17 @@ Parser<void> notMatch(Parser<dynamic> parser) {
   );
 }
 
+Parser<T> except<T>(Parser<T> parser, Parser<dynamic> stop) {
+  return Parser(
+    handler: (input, index, state) {
+      if (stop.handler(input, index, state) is Success) {
+        return failure();
+      }
+      return parser.handler(input, index, state);
+    },
+  );
+}
+
 int stateKey(FullParserOpts state) {
   return state.depth * 2 + (state.linkLabel ? 1 : 0);
 }
@@ -356,7 +367,7 @@ Parser<ManyThenItems<T, U>> manyThen<T, U>(
   Parser<U> after,
   int min,
 ) {
-  final element = seq([notMatch(stop), item], select: 1);
+  final element = except(item, stop);
   final parserKey = Object();
   return Parser(
     handler: (input, index, state) {
@@ -373,10 +384,10 @@ Parser<ManyThenItems<T, U>> manyThen<T, U>(
           break;
         }
         final result = element.handler(input, latestIndex, state);
-        if (result is! Success) {
+        if (result is! Success<T>) {
           break;
         }
-        items.add(result.value as T);
+        items.add(result.value);
         latestIndex = result.index;
       }
       if (items.length < min) {

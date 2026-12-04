@@ -301,7 +301,7 @@ class Language({bool trace = false}) {
           newLine.option(),
           lineBegin,
           mark,
-          seq([notMatch(newLine), char], select: 1).many(0),
+          except(char, newLine).many(0),
           newLine,
           until(seq([newLine, mark, lineEnd]), 1),
           newLine,
@@ -360,11 +360,9 @@ class Language({bool trace = false}) {
       },
       "big": () {
         final mark = str("***");
-        return seqOrText([
-          mark,
-          seq([notMatch(mark), nest(inline)], select: 1).many(1),
-          mark,
-        ]).map((result) {
+        return seqOrText([mark, except(nest(inline), mark).many(1), mark]).map((
+          result,
+        ) {
           if (result is String) {
             return result;
           }
@@ -394,11 +392,9 @@ class Language({bool trace = false}) {
       },
       "boldAsta": () {
         final mark = str("**");
-        return seqOrText([
-          mark,
-          seq([notMatch(mark), nest(inline)], select: 1).many(1),
-          mark,
-        ]).map((result) {
+        return seqOrText([mark, except(nest(inline), mark).many(1), mark]).map((
+          result,
+        ) {
           if (result is String) return result;
           return MfmBold(
             children: mergeText((result as List<dynamic>)[1] as List<dynamic>)
@@ -412,7 +408,7 @@ class Language({bool trace = false}) {
 
         return seqOrText([
           open,
-          seq([notMatch(close), nest(inline)], select: 1).many(1),
+          except(nest(inline), close).many(1),
           close,
         ]).map((result) {
           if (result is String) return result;
@@ -439,7 +435,7 @@ class Language({bool trace = false}) {
         final close = str("</small>");
         return seqOrText([
           open,
-          seq([notMatch(close), nest(inline)], select: 1).many(1),
+          except(nest(inline), close).many(1),
           close,
         ]).map((result) {
           if (result is String) return result;
@@ -454,7 +450,7 @@ class Language({bool trace = false}) {
         final close = str("</i>");
         return seqOrText([
           open,
-          seq([notMatch(close), nest(inline)], select: 1).many(1),
+          except(nest(inline), close).many(1),
           close,
         ]).map((result) {
           if (result is String) return result;
@@ -519,7 +515,7 @@ class Language({bool trace = false}) {
 
         return seqOrText([
           open,
-          seq([notMatch(close), nest(inline)], select: 1).many(1),
+          except(nest(inline), close).many(1),
           close,
         ]).map((result) {
           if (result is String) {
@@ -535,10 +531,7 @@ class Language({bool trace = false}) {
         final mark = str("~~");
         return seqOrText([
           mark,
-          seq([
-            notMatch(alt([mark, newLine])),
-            nest(inline),
-          ], select: 1).many(1),
+          except(nest(inline), alt([mark, newLine])).many(1),
           mark,
         ]).map((result) {
           if (result is String) return result;
@@ -619,7 +612,7 @@ class Language({bool trace = false}) {
           fnName,
           args.option(),
           str(" "),
-          seq([notMatch(fnClose), nest(inline)], select: 1).many(1),
+          except(nest(inline), fnClose).many(1),
           fnClose,
         ]).map((result) {
           if (result is String) {

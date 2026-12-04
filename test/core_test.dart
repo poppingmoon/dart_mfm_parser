@@ -304,6 +304,17 @@ void main() {
     });
   });
 
+  group("except", () {
+    test("match unless the stop matches", () {
+      final parser = except(char, str("b"));
+      final matched = parser.handler("ab", 0, createState());
+      expect(matched, isA<Success<String>>());
+      expect((matched as Success<String>).index, 1);
+      expect(matched.value, "a");
+      expect(parser.handler("ab", 1, createState()), isA<Failure<String>>());
+    });
+  });
+
   group("first chars", () {
     test("str, seq and alt declare the ascii chars they can start with", () {
       expect(str("ab").firstChars, unorderedEquals("a".codeUnits));
