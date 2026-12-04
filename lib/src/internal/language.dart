@@ -111,6 +111,37 @@ Parser<dynamic> nest(Parser<dynamic> parser, {Parser<dynamic>? fallback}) {
   );
 }
 
+Parser<T> block<T>(int newLines, String mark, Parser<T> parser) {
+  final markCode = mark.codeUnitAt(0);
+  return Parser<T>(
+    handler: (input, index, state) {
+      var start = index;
+      for (var i = 0; i < newLines; i++) {
+        if (start >= input.length) {
+          break;
+        }
+        final code = input.codeUnitAt(start);
+        if (code == crCode) {
+          if (start + 1 < input.length &&
+              input.codeUnitAt(start + 1) == lfCode) {
+            start += 2;
+          } else {
+            start += 1;
+          }
+        } else if (code == lfCode) {
+          start += 1;
+        } else {
+          break;
+        }
+      }
+      if (start >= input.length || input.codeUnitAt(start) != markCode) {
+        return failure();
+      }
+      return parser.handler(input, index, state);
+    },
+  );
+}
+
 final language = Language();
 
 class Language({bool trace = false}) {
@@ -150,7 +181,7 @@ class Language({bool trace = false}) {
     _l = createLanguage({
       "full": () => alt([
         unicodeEmoji,
-        first("\r\n<", centerTag),
+        first("\r\n<", block(1, "<", centerTag)),
         first("<", smallTag),
         first("<", plainTag),
         first("<", boldTag),
@@ -162,10 +193,10 @@ class Language({bool trace = false}) {
         first("*", italicAsta),
         first("_", boldUnder),
         first("_", italicUnder),
-        first("\r\n`", codeBlock),
+        first("\r\n`", block(1, "`", codeBlock)),
         first("`", inlineCode),
-        first("\r\n>", quote),
-        first("\r\n\\", mathBlock),
+        first("\r\n>", block(2, ">", quote)),
+        first("\r\n\\", block(1, "\\", mathBlock)),
         first(r"\", mathInline),
         first("~", strikeWave),
         first(r"$", fn),
