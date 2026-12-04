@@ -908,27 +908,63 @@ class Language({bool trace = false}) {
           regexp(RegExp("(検索|search)", caseSensitive: false)),
         ]);
 
-        return seq([
-          newLine.option(),
-          lineBegin,
-          until(
-            alt([
-              newLine,
-              seq([space, button, lineEnd]),
-            ]),
-            1,
-          ),
-          space,
-          button,
-          lineEnd,
-          newLine.option(),
-        ]).map((result) {
-          final query = (result as List<dynamic>)[2] as String;
-          return MfmSearch(
-            query: query,
-            content: "$query${result[3]}${result[4]}",
-          );
-        });
+        final parser =
+            seq([
+              newLine.option(),
+              lineBegin,
+              until(
+                alt([
+                  newLine,
+                  seq([space, button, lineEnd]),
+                ]),
+                1,
+              ),
+              space,
+              button,
+              lineEnd,
+              newLine.option(),
+            ]).map((result) {
+              final query = (result as List<dynamic>)[2] as String;
+              return MfmSearch(
+                query: query,
+                content: "$query${result[3]}${result[4]}",
+              );
+            });
+
+        return Parser<MfmSearch>(
+          handler: (input, index, state) {
+            if (index >= input.length) {
+              return failure();
+            }
+            final current = input.codeUnitAt(index);
+            if (index != 0 &&
+                !isNewLine(current) &&
+                !isNewLine(input.codeUnitAt(index - 1))) {
+              return failure();
+            }
+
+            var lineEnd = index + 1;
+            if (current == crCode &&
+                lineEnd < input.length &&
+                input.codeUnitAt(lineEnd) == lfCode) {
+              lineEnd += 1;
+            }
+            while (lineEnd < input.length &&
+                !isNewLine(input.codeUnitAt(lineEnd))) {
+              lineEnd += 1;
+            }
+            final last = switch (input.codeUnitAt(lineEnd - 1)) {
+              bracketCloseCode when lineEnd - 2 >= 0 => input.codeUnitAt(
+                lineEnd - 2,
+              ),
+              final last => last,
+            };
+            if (last != lowerHCode && last != upperHCode && last != sakuCode) {
+              return failure();
+            }
+            return parser.handler(input, index, state);
+          },
+        );
       },
     }, trace: trace);
   }

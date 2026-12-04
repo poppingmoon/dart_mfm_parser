@@ -27,15 +27,15 @@ const _gtCode = 0x3E; // '>'
 const _questionCode = 0x3F; // '?'
 const _atCode = 0x40; // '@'
 const _upperACode = 0x41; // 'A'
-const _upperHCode = 0x48; // 'H'
+const upperHCode = 0x48; // 'H'
 const _upperZCode = 0x5A; // 'Z'
 const _bracketOpenCode = 0x5B; // '['
 const _backslashCode = 0x5C; // '\'
-const _bracketCloseCode = 0x5D; // ']'
+const bracketCloseCode = 0x5D; // ']'
 const _underscoreCode = 0x5F; // '_'
 const _backtickCode = 0x60; // '`'
 const _lowerACode = 0x61; // 'a'
-const _lowerHCode = 0x68; // 'h'
+const lowerHCode = 0x68; // 'h'
 const _lowerZCode = 0x7A; // 'z'
 const _tildeCode = 0x7E; // '~'
 const _copyrightCode = 0xA9; // '©'
@@ -51,6 +51,7 @@ const _wavyDashCode = 0x3030; // '〰'
 const _partAlternationMarkCode = 0x303D; // '〽'
 const _circledCongratulationCode = 0x3297; // '㊗'
 const _circledSecretCode = 0x3299; // '㊙'
+const sakuCode = 0x7D22; // '索'
 const _highSurrogateFirstCode = 0xD800;
 const _highSurrogateLastCode = 0xDBFF;
 const _shibuyaCode = 0xE50A;
@@ -276,7 +277,7 @@ bool isHashtagChar(int code) {
       code != _gtCode &&
       code != _questionCode &&
       code != _bracketOpenCode &&
-      code != _bracketCloseCode &&
+      code != bracketCloseCode &&
       code != _ideographicSpaceCode &&
       code != _cornerBracketOpenCode &&
       code != _cornerBracketCloseCode &&
@@ -308,13 +309,13 @@ bool isPlainChar(int code) {
   if (code
       case lfCode ||
           crCode ||
-          _lowerHCode ||
-          _upperHCode ||
+          lowerHCode ||
+          upperHCode ||
           _colonCode ||
           _atCode ||
           _hashCode ||
           _bracketOpenCode ||
-          _bracketCloseCode ||
+          bracketCloseCode ||
           _parenOpenCode ||
           _parenCloseCode ||
           _questionCode ||
