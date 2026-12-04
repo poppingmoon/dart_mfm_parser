@@ -2,6 +2,7 @@ import 'package:mfm_parser/src/internal/core/core.dart';
 import 'package:mfm_parser/src/internal/extension/string_extension.dart';
 import 'package:mfm_parser/src/internal/twemoji_parser.dart';
 import 'package:mfm_parser/src/internal/utils.dart';
+import 'package:mfm_parser/src/mfm_parser.dart';
 import 'package:mfm_parser/src/node.dart';
 
 final space = Parser<String>(
@@ -84,27 +85,28 @@ int trailingLength(String text, String chars) {
   return length;
 }
 
-Parser<void> nestable = Parser(
-  handler: (_, index, state) {
-    if (state.nestBudget != null) {
-      if (state.nestBudget! <= 0) {
-        return failure();
-      }
-      state.nestBudget = state.nestBudget! - 1;
+bool nestable(FullParserOpts state) {
+  if (state.nestBudget case final nestBudget?) {
+    if (nestBudget <= 0) {
+      return false;
+    } else {
+      state.nestBudget = nestBudget - 1;
     }
-    return state.depth < state.nestLimit ? success(index, null) : failure();
-  },
-);
+  }
+  return state.depth < state.nestLimit;
+}
 
 Parser<dynamic> nest(Parser<dynamic> parser, {Parser<dynamic>? fallback}) {
-  final inner = alt([
-    seq([nestable, parser], select: 1),
-    if (fallback != null) fallback else char,
-  ]);
+  final fallbackParser = fallback ?? char;
   return Parser(
     handler: (input, index, state) {
       state.depth++;
-      final result = inner.handler(input, index, state);
+      Result<dynamic> result = nestable(state)
+          ? parser.handler(input, index, state)
+          : failure();
+      if (result is! Success) {
+        result = fallbackParser.handler(input, index, state);
+      }
       state.depth--;
       return result;
     },
