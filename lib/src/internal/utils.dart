@@ -36,11 +36,14 @@ const _underscoreCode = 0x5F; // '_'
 const _backtickCode = 0x60; // '`'
 const _lowerACode = 0x61; // 'a'
 const lowerHCode = 0x68; // 'h'
+const _lowerTCode = 0x74; // 't'
 const _lowerZCode = 0x7A; // 'z'
 const _tildeCode = 0x7E; // '~'
+const _asciiLastCode = 0x7F;
 const _copyrightCode = 0xA9; // '©'
 const _registeredCode = 0xAE; // '®'
 const _bmpSymbolFirstCode = 0x2000;
+const _keycapCode = 0x20E3;
 const _bmpSymbolLastCode = 0x2DFF;
 const _ideographicSpaceCode = 0x3000; // '　'
 const _cornerBracketOpenCode = 0x300C; // '「'
@@ -305,31 +308,76 @@ bool mayBeEmojiStart(int code) {
       code == _vs16Code;
 }
 
-bool isPlainChar(int code) {
-  if (code
-      case lfCode ||
-          crCode ||
-          lowerHCode ||
-          upperHCode ||
-          _colonCode ||
-          _atCode ||
-          _hashCode ||
-          _bracketOpenCode ||
-          bracketCloseCode ||
-          _parenOpenCode ||
-          _parenCloseCode ||
-          _questionCode ||
-          _backtickCode ||
-          _backslashCode ||
-          _dollarCode ||
-          _asteriskCode ||
-          _underscoreCode ||
-          _ltCode ||
-          _gtCode ||
-          _tildeCode) {
-    return false;
+enum _AsciiKind { special, plain, digit, h, question }
+
+final _asciiKinds = List.generate(
+  0x80,
+  (code) => switch (code) {
+    lfCode ||
+    crCode ||
+    _colonCode ||
+    _atCode ||
+    _hashCode ||
+    _bracketOpenCode ||
+    bracketCloseCode ||
+    _backtickCode ||
+    _backslashCode ||
+    _dollarCode ||
+    _asteriskCode ||
+    _underscoreCode ||
+    _ltCode ||
+    _tildeCode => _AsciiKind.special,
+    >= _digit0Code && <= _digit9Code => _AsciiKind.digit,
+    lowerHCode => _AsciiKind.h,
+    _questionCode => _AsciiKind.question,
+    _ => _AsciiKind.plain,
+  },
+  growable: false,
+);
+
+int plainTextEnd(String input, int index) {
+  var end = index;
+  while (end < input.length) {
+    final code = input.codeUnitAt(end);
+    if (code > _asciiLastCode) {
+      if (mayBeEmojiStart(code)) {
+        break;
+      }
+      end += 1;
+      continue;
+    }
+
+    final kind = _asciiKinds[code];
+    switch (kind) {
+      case _AsciiKind.plain:
+        break;
+      case _AsciiKind.special:
+        return end;
+      case _AsciiKind.digit:
+        if (end + 1 < input.length) {
+          final next = input.codeUnitAt(end + 1);
+          if (next == _vs16Code || next == _keycapCode) {
+            return end;
+          }
+        }
+      case _AsciiKind.h:
+        if (end + 1 < input.length) {
+          final next = input.codeUnitAt(end + 1);
+          if (next == _lowerTCode) {
+            return end;
+          }
+        }
+      case _AsciiKind.question:
+        if (end + 1 < input.length) {
+          final next = input.codeUnitAt(end + 1);
+          if (next == _bracketOpenCode) {
+            return end;
+          }
+        }
+    }
+    end += 1;
   }
-  return !mayBeEmojiStart(code);
+  return end;
 }
 
 List<MfmNode> mergeText(List<dynamic> nodes) {

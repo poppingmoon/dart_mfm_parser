@@ -315,6 +315,111 @@ void main() {
     });
   });
 
+  group("plain text runs", () {
+    test("stops before 1⃣", () {
+      const emoji = "1⃣";
+      const input = "12あ$emoji後";
+      final result = language.text.handler(input, 0, createState());
+      expect(result, isA<Success<String>>());
+      expect((result as Success<String>).index, 3);
+      expect(result.value, "12あ");
+      const expected = [
+        MfmText(text: "12あ"),
+        MfmUnicodeEmoji(emoji: emoji),
+        MfmText(text: "後"),
+      ];
+      expect(parse(input), orderedEquals(expected));
+      expect(parseSimple(input), orderedEquals(expected));
+    });
+
+    test("stops before 1️⃣", () {
+      const emoji = "1️⃣";
+      const input = "12あ$emoji後";
+      final result = language.text.handler(input, 0, createState());
+      expect(result, isA<Success<String>>());
+      expect((result as Success<String>).index, 3);
+      expect(result.value, "12あ");
+      const expected = [
+        MfmText(text: "12あ"),
+        MfmUnicodeEmoji(emoji: emoji),
+        MfmText(text: "後"),
+      ];
+      expect(parse(input), orderedEquals(expected));
+      expect(parseSimple(input), orderedEquals(expected));
+    });
+
+    test("stops before #️⃣", () {
+      const emoji = "#️⃣";
+      const input = "12あ$emoji後";
+      final result = language.text.handler(input, 0, createState());
+      expect(result, isA<Success<String>>());
+      expect((result as Success<String>).index, 3);
+      expect(result.value, "12あ");
+      const expected = [
+        MfmText(text: "12あ"),
+        MfmUnicodeEmoji(emoji: emoji),
+        MfmText(text: "後"),
+      ];
+      expect(parse(input), orderedEquals(expected));
+      expect(parseSimple(input), orderedEquals(expected));
+    });
+
+    test("stops before *️⃣", () {
+      const emoji = "*️⃣";
+      const input = "12あ$emoji後";
+      final result = language.text.handler(input, 0, createState());
+      expect(result, isA<Success<String>>());
+      expect((result as Success<String>).index, 3);
+      expect(result.value, "12あ");
+      const expected = [
+        MfmText(text: "12あ"),
+        MfmUnicodeEmoji(emoji: emoji),
+        MfmText(text: "後"),
+      ];
+      expect(parse(input), orderedEquals(expected));
+      expect(parseSimple(input), orderedEquals(expected));
+    });
+
+    test("stops before ☺️", () {
+      const emoji = "☺️";
+      const input = "12あ$emoji後";
+      final result = language.text.handler(input, 0, createState());
+      expect(result, isA<Success<String>>());
+      expect((result as Success<String>).index, 3);
+      expect(result.value, "12あ");
+      const expected = [
+        MfmText(text: "12あ"),
+        MfmUnicodeEmoji(emoji: emoji),
+        MfmText(text: "後"),
+      ];
+      expect(parse(input), orderedEquals(expected));
+      expect(parseSimple(input), orderedEquals(expected));
+    });
+
+    test("stops before 👁️‍🗨️", () {
+      const emoji = "👁️‍🗨️";
+      const input = "12あ$emoji後";
+      final result = language.text.handler(input, 0, createState());
+      expect(result, isA<Success<String>>());
+      expect((result as Success<String>).index, 3);
+      expect(result.value, "12あ");
+      const expected = [
+        MfmText(text: "12あ"),
+        MfmUnicodeEmoji(emoji: emoji),
+        MfmText(text: "後"),
+      ];
+      expect(parse(input), orderedEquals(expected));
+      expect(parseSimple(input), orderedEquals(expected));
+    });
+
+    test("fail at the end of the input", () {
+      expect(
+        language.text.handler("text", 4, createState()),
+        isA<Failure<String>>(),
+      );
+    });
+  });
+
   group("first chars", () {
     test("str, seq and alt declare the ascii chars they can start with", () {
       expect(str("ab").firstChars, unorderedEquals("a".codeUnits));

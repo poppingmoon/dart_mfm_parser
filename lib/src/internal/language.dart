@@ -376,21 +376,17 @@ class Language({bool trace = false}) {
         });
       },
       "text": () {
-        return alt([
-          Parser<String>(
-            handler: (input, index, _) {
-              var i = index;
-              while (i < input.length && isPlainChar(input.codeUnitAt(i))) {
-                i++;
-              }
-              if (i == index) {
-                return failure();
-              }
-              return success(i, input.substring(index, i));
-            },
-          ),
-          char,
-        ]);
+        return Parser<String>(
+          handler: (input, index, _) {
+            if (index >= input.length) {
+              return failure();
+            }
+            final end = isNewLine(input.codeUnitAt(index))
+                ? index + 1
+                : plainTextEnd(input, index + 1);
+            return success(end, input.substring(index, end));
+          },
+        );
       },
       "boldAsta": () {
         final mark = str("**");
