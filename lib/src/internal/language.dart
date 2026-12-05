@@ -898,10 +898,27 @@ class Language({bool trace = false}) {
             urlChar,
           ]),
         );
+        final urlChars = Parser<String>(
+          handler: (input, index, _) {
+            var end = index;
+            while (end < input.length && isUrlChar(input.codeUnitAt(end))) {
+              end += 1;
+            }
+            if (end == index) {
+              return failure();
+            }
+            return success(end, input.substring(index, end));
+          },
+        );
+        final topItem = alt([
+          seq([str('('), nest(innerItem, fallback: urlChar).many(0), str(')')]),
+          seq([str('['), nest(innerItem, fallback: urlChar).many(0), str(']')]),
+          urlChars,
+        ]);
         final parser = seq([
           notLinkLabel,
           regexp(RegExp("https?://")),
-          innerItem.many(1).text(),
+          topItem.many(1).text(),
         ]);
         return Parser(
           handler: (input, index, state) {
