@@ -91,6 +91,15 @@ void main() {
     });
 
     group("quote", () {
+      test("行頭以外では引用ブロックとして解釈しない", () {
+        const input = "**abc**> def";
+        const output = [
+          MfmBold(children: [MfmText(text: "abc")]),
+          MfmText(text: "> def"),
+        ];
+        expect(parse(input), orderedEquals(output));
+      });
+
       test("1行の引用ブロックを使用できる", () {
         const input = "> abc";
         const output = [
