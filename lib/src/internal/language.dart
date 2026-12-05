@@ -732,12 +732,12 @@ class Language({bool trace = false}) {
             return failure();
           },
         );
-        Parser<dynamic>? innerItem;
+        late final Parser<dynamic> innerItem;
         innerItem = lazy(
           () => alt([
             seq([
               str('('),
-              nest(innerItem!, fallback: hashTagChar).many(0),
+              nest(innerItem, fallback: hashTagChar).many(0),
               str(')'),
             ]),
             seq([
@@ -758,10 +758,45 @@ class Language({bool trace = false}) {
             hashTagChar,
           ]),
         );
+        final hashTagChars = Parser<String>(
+          handler: (input, index, _) {
+            var end = index;
+            while (end < input.length && isHashtagChar(input.codeUnitAt(end))) {
+              end += 1;
+            }
+            if (end == index) {
+              return failure();
+            }
+            return success(end, input.substring(index, end));
+          },
+        );
+        final topItem = alt([
+          seq([
+            str('('),
+            nest(innerItem, fallback: hashTagChar).many(0),
+            str(')'),
+          ]),
+          seq([
+            str('['),
+            nest(innerItem, fallback: hashTagChar).many(0),
+            str(']'),
+          ]),
+          seq([
+            str('「'),
+            nest(innerItem, fallback: hashTagChar).many(0),
+            str('」'),
+          ]),
+          seq([
+            str('（'),
+            nest(innerItem, fallback: hashTagChar).many(0),
+            str('）'),
+          ]),
+          hashTagChars,
+        ]);
         final parser = seq([
           notLinkLabel,
           mark,
-          innerItem.many(1).text(),
+          topItem.many(1).text(),
         ], select: 2);
         return Parser(
           handler: (input, index, state) {
